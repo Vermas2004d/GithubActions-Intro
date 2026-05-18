@@ -1,0 +1,31 @@
+name: Deploy NodeJS Application to Hostinger
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy: 
+    runs-on: ubuntu-latest 
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Deploy Via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with: 
+          host: ${{secrets.SSH_HOST}}
+          #making a secret inside the actions in the github repo
+          #SSH_HOST: 13.206.223.69, we can also make variable
+          username: root
+          key: ${{secrets.SSH_KEY}}
+          #we do not have the access of the instance
+          #so for that we have to give the ssh key to it.. 
+          #so we add the public key to the instance server in .ssh
+          #add the private key is in the github action secret as SSH_KEY
+          script:
+            cd /home/ubuntu/GithubActions-Intro
+            git pull
+            docker compose up -d --build
